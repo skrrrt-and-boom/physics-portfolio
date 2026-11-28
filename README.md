@@ -1,36 +1,27 @@
 # Computational physics
 
-I'm teaching myself physics by building small systems and forcing the numerics to be honest - every claim gets checked against an analytic limit, a conservation law, or a convergence test.
+How much does a spring move if you drive it just off resonance? With the mass, spring and driving force held fixed, lighter damping makes the peak taller and narrower.
 
-**Stack:** Python, NumPy, Matplotlib
+![Steady-state amplitude in metres versus drive frequency divided by natural frequency. The Q = 10 curve has the narrowest peak, and its highest simulation point falls just below the crest.](projects/p2_driven_oscillator/figures/resonance_curves.png)
 
-## Projects
+The simulation checks 36 driving frequencies per curve. For the least-damped spring (*Q* = 10), the peak falls between two of them. The largest simulated amplitude is **0.24695 m**, **2.63% below** the analytical peak of **0.25362 m**. [Oscillator model, method and results](projects/p2_driven_oscillator/README.md)
 
-| # | Project | Status | Folder |
-|---|---------|--------|--------|
-| 1 | Projectile motion with quadratic air drag (RK4) | done | [`projects/p1_projectile_drag`](projects/p1_projectile_drag) |
-| 2 | Damped / driven oscillator - resonance curve, Q factor | done | [`projects/p2_driven_oscillator`](projects/p2_driven_oscillator) |
-| 3 | Quantum tunneling in 1D (eigenstates + wave-packet evolution) | in progress | [`projects/p3_quantum_tunneling`](projects/p3_quantum_tunneling) |
+## Other projects
 
-## Run
+**[Projectile motion with air resistance](projects/p1_projectile_drag/README.md).** At 40 m/s, a ball launched at 45° travels 163.10 m in a vacuum and 76.91 m with the chosen drag coefficient. It lands at its launch height in both runs. With drag turned off, the simulated range agrees with the exact answer to within two micrometres.
 
-```bash
-python3 -m venv .venv && source .venv/bin/activate   # Python >= 3.11 (built on 3.12)
-pip install -r requirements.txt
-python projects/p1_projectile_drag/simulate.py
-```
+**[Quantum tunneling](projects/p3_quantum_tunneling/README.md) · In progress.** Open [the explorer](docs/index.html) locally to vary a rectangular barrier’s height and width and see how the transmission probability changes. It uses the analytical solution. Simulating a wave packet crossing the barrier is the next step.
 
-Figures land in each project's `figures/` folder. Checks:
+## Reproduce the resonance plot
 
-```bash
-pip install -r requirements-dev.txt
+Run these commands from the repository root on macOS or Linux with Python 3.12 installed.
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python projects/p2_driven_oscillator/oscillator.py
 python -m pytest -q
 ```
 
-## Conventions
-
-- Start from the equations; implement the numerics transparently (RK4 by hand, not a black box)
-- Plots + an honest limitations section beat long prose
-- Small systems understood deeply, over big ones understood shallowly
-
-License: [MIT](LICENSE)
+The oscillator script saves the plot in `projects/p2_driven_oscillator/figures/` and prints the measured and analytical peak for each curve.

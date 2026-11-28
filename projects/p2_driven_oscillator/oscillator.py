@@ -146,7 +146,8 @@ if __name__ == "__main__":
     out = Path(__file__).resolve().parent / "figures"
     out.mkdir(exist_ok=True)
 
-    fig, ax = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(figsize=(6.8, 3.85), layout="constrained")
+    ax.set_prop_cycle(color=["#506b92", "#b46324", "#087866"])
     print("=== VERIFICATION ===")
     for Q in QS:
         b = M * w0 / Q
@@ -162,10 +163,10 @@ if __name__ == "__main__":
         q_num = w_peak_num / dw if dw else float("nan")
         grid = ws[1] - ws[0]
 
-        ax.plot(ws / w0, amps, "o", ms=3, color=f"C{QS.index(Q)}",
-                label=f"sim, Q = {Q:g}")
-        ax.plot(fine / w0, steady_amplitude(M, b, K, F0, fine), "-", lw=1,
-                alpha=0.55, color=f"C{QS.index(Q)}", label=f"analytic, Q = {Q:g}")
+        curve, = ax.plot(fine / w0, steady_amplitude(M, b, K, F0, fine),
+                         linewidth=1.8, label=f"Q = {Q:g}")
+        ax.scatter(ws / w0, amps, s=16, facecolors="white",
+                   edgecolors=curve.get_color(), linewidths=1, zorder=3)
 
         print(f"Q = {Q:g}  (b = {b:.4f} kg/s, gamma = {g:.4f} 1/s)")
         print(f"  peak freq:  sim {w_peak_num:.4f} vs theory {w_peak_th:.4f} rad/s"
@@ -175,12 +176,21 @@ if __name__ == "__main__":
         print(f"  bandwidth:  dw = {dw:.4f} -> Q_sim = {q_num:.2f}"
               f" vs Q_theory = {Q:g}")
 
-    ax.set_xlabel("drive frequency / w0")
-    ax.set_ylabel("steady-state amplitude [m]")
-    ax.set_title("Resonance curves of the driven damped oscillator")
-    ax.legend(fontsize=8)
-    fig.tight_layout()
-    fig.savefig(out / "resonance_curves.png", dpi=150)
+    ax.set_title("Steady-state response of a driven spring", loc="left",
+                 fontsize=15, fontweight="bold", pad=12)
+    ax.set_xlabel("Driving frequency / natural frequency", fontsize=11)
+    ax.set_ylabel("Amplitude (m)", fontsize=11)
+    ax.margins(x=0.015)
+    ax.set_ylim(bottom=0)
+    ax.set_axisbelow(True)
+    ax.grid(axis="y", color="#dce1e5", linewidth=0.7)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.spines[["left", "bottom"]].set_color("#849099")
+    ax.tick_params(color="#849099", labelsize=10)
+    ax.legend(loc="upper right", title="Lines show theory\nCircles show simulations",
+              alignment="left", title_fontsize=9, fontsize=10.5,
+              facecolor="white", edgecolor="none", framealpha=1)
+    fig.savefig(out / "resonance_curves.png", dpi=180, facecolor="white")
     print(f"figure -> {out / 'resonance_curves.png'}")
 
     # free decay: envelope must follow x0 * e^{-g t}
